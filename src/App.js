@@ -1,12 +1,72 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { FiArrowRight, FiCode, FiDownload, FiMail, FiMapPin, FiMenu, FiSend, FiX } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUp, FiCode, FiDownload, FiMail, FiMapPin, FiMenu, FiMoon, FiSend, FiSun, FiX } from 'react-icons/fi';
 import heroImage from './assets/portfolio-hero.webp';
 import { contact, featuredProjects, moreProjects, skills } from './portfolio';
 import './App.css';
 
 const sections = ['Home', 'About', 'Projects', 'Experience', 'Contact'];
 const resumeUrl = `${process.env.PUBLIC_URL}/resume.pdf`;
+
+const revealProps = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.2 },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+};
+
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('theme') : null;
+    if (stored) return stored;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  return [theme, setTheme];
+}
+
+function ThemeToggle({ theme, setTheme }) {
+  return (
+    <button
+      className="theme-toggle"
+      type="button"
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+    >
+      {theme === 'dark' ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+    </button>
+  );
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <button
+      className={`back-to-top${visible ? ' is-visible' : ''}`}
+      type="button"
+      aria-label="Back to top"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <FiArrowUp aria-hidden="true" />
+    </button>
+  );
+}
 
 function ResumeLink({ className = '' }) {
   return (
@@ -17,7 +77,7 @@ function ResumeLink({ className = '' }) {
   );
 }
 
-function Header() {
+function Header({ theme, setTheme }) {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
@@ -88,6 +148,7 @@ function Header() {
             );
           })}
         </nav>
+        <ThemeToggle theme={theme} setTheme={setTheme} />
         <ResumeLink className="button-primary header-resume" />
       </div>
     </header>
@@ -98,7 +159,12 @@ function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="container hero-inner">
-        <div className="hero-copy">
+        <motion.div
+          className="hero-copy"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
           <p className="role-label">Senior Software Engineer</p>
           <h1 id="hero-title">Mobile &amp; Full-Stack <span>Engineer</span></h1>
           <p className="hero-description">
@@ -115,8 +181,13 @@ function Hero() {
             <div><dt>Apps Published</dt><dd>10+</dd></div>
             <div><dt>Industry Domains<span className="metric-note">Healthcare, Finance, Logistics</span></dt><dd>3+</dd></div>
           </dl>
-        </div>
-        <div className="hero-art">
+        </motion.div>
+        <motion.div
+          className="hero-art"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        >
           <img
             src={heroImage}
             alt="DataCaptain market dashboard on a laptop beside the VCare storefront on a phone"
@@ -124,7 +195,7 @@ function Hero() {
             height="394"
             fetchPriority="high"
           />
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -134,17 +205,24 @@ function TechnologyStack() {
   return (
     <section className="stack-section" id="about" aria-labelledby="stack-title">
       <div className="container stack-layout">
-        <div>
+        <motion.div {...revealProps}>
           <p className="eyebrow">Technical Skills</p>
           <h2 id="stack-title">My Technology Stack</h2>
           <p className="section-intro">I work across mobile, web, backend, and cloud, from application architecture through release.</p>
-        </div>
+        </motion.div>
         <ul className="skill-grid">
-          {skills.map(({ name, description, icon: Icon, color }) => (
-            <li className="skill-card" key={name}>
+          {skills.map(({ name, description, icon: Icon, color }, index) => (
+            <motion.li
+              className="skill-card"
+              key={name}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+            >
               <Icon style={{ color }} aria-hidden="true" />
               <div><h3>{name}</h3><p>{description}</p></div>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </div>
@@ -152,10 +230,16 @@ function TechnologyStack() {
   );
 }
 
-function ProjectCard({ project, onSelect }) {
+function ProjectCard({ project, onSelect, index = 0 }) {
   const Icon = project.icon;
   return (
-    <article className="project-card">
+    <motion.article
+      className="project-card"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.5, delay: Math.min(index, 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+    >
       {project.image && <img className="project-image" src={project.image} alt={project.imageAlt} loading="lazy" />}
       <div className="project-body">
         <div className="project-heading">
@@ -171,7 +255,7 @@ function ProjectCard({ project, onSelect }) {
           View Case Study <FiArrowRight aria-hidden="true" />
         </button>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -236,10 +320,14 @@ function Projects() {
           </button>
         </div>
         <div className="project-grid">
-          {featuredProjects.map((project) => <ProjectCard key={project.title} project={project} onSelect={setSelectedProject} />)}
+          {featuredProjects.map((project, index) => (
+            <ProjectCard key={project.title} project={project} onSelect={setSelectedProject} index={index} />
+          ))}
         </div>
         <div className="project-grid additional-projects" id="additional-projects" hidden={!showAll}>
-          {moreProjects.map((project) => <ProjectCard key={project.title} project={project} onSelect={setSelectedProject} />)}
+          {moreProjects.map((project, index) => (
+            <ProjectCard key={project.title} project={project} onSelect={setSelectedProject} index={index} />
+          ))}
         </div>
       </div>
       <CaseStudy project={selectedProject} onClose={() => setSelectedProject(null)} dialogRef={dialogRef} />
@@ -260,7 +348,7 @@ function Experience() {
             View Full Experience <FiArrowRight aria-hidden="true" />
           </a>
         </div>
-        <ol className="timeline">
+        <motion.ol className="timeline" {...revealProps}>
           <li>
             <div className="timeline-role">
               <h3>Software Engineer / React Native Engineer</h3>
@@ -273,7 +361,7 @@ function Experience() {
               <li>Coordinate testing, code signing, and App Store and Google Play releases.</li>
             </ul>
           </li>
-        </ol>
+        </motion.ol>
       </div>
     </section>
   );
@@ -283,7 +371,7 @@ function Contact() {
   return (
     <section className="contact-section" id="contact" aria-labelledby="contact-title">
       <div className="container">
-        <div className="contact-panel">
+        <motion.div className="contact-panel" {...revealProps}>
           <div className="contact-copy">
             <p className="eyebrow">Get in Touch</p>
             <h2 id="contact-title">Let’s Build Something Great <span>Together</span></h2>
@@ -298,17 +386,19 @@ function Contact() {
           <a className="button button-primary" href={`mailto:${contact.email}`}>
             <FiSend aria-hidden="true" /> Send a Message
           </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 
 export default function App() {
+  const [theme, setTheme] = useTheme();
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Header />
+      <Header theme={theme} setTheme={setTheme} />
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <TechnologyStack />
@@ -316,6 +406,7 @@ export default function App() {
         <Experience />
         <Contact />
       </main>
+      <BackToTop />
     </>
   );
 }
